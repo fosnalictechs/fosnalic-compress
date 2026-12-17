@@ -1,3 +1,6 @@
 name = "fosnalic-compress"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "fosnalic-videos"
