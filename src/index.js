@@ -145,7 +145,7 @@ a{color:#fde68a}.barbox{display:none;background:rgba(255,255,255,.2);border-radi
 <button id="load" class="green">📂 Show / Refresh My Files</button>
 <p id="status"></p><p><a id="out"></a></p><p><a id="watchout"></a></p>
 <div id="storageBox"></div>
-<input id="search" placeholder="🔍 Search files...">
+<input id="search" placeholder="🔍 Search files.....">
 <select id="sort">
 <option value="new">Sort: Newest first</option>
 <option value="old">Sort: Oldest first</option>
@@ -190,43 +190,6 @@ function render(){
  let list=[...allFiles];
  const q=search.value.toLowerCase();
  if(q) list=list.filter(f=>(f.name+" "+f.original).toLowerCase().includes(q));
- if(sort.value==="new") list.sort((a,b)=>new Date(b.uploaded)-new Date(a.uploaded));
- if(sort.value==="old") list.sort((a,b)=>new Date(a.uploaded)-new Date(b.uploaded));
- if(sort.value==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
- if(sort.value==="size") list.sort((a,b)=>b.size-a.size);
- files.innerHTML="<h3>My Files ("+list.length+")</h3>"+(list.map((f,i)=>
- '<div class="file">'+
- '<div class="original">🔗 <b>Original link:</b><br>'+(f.original?esc(f.original):'not saved (old file)')+'</div>'+
- '<span class="badge">Available</span><br><br><b>'+esc(f.name)+'</b><br>'+mb(f.size)+' • '+new Date(f.uploaded).toLocaleString()+
- '<button class="watch" data-act="watch" data-i="'+allFiles.indexOf(f)+'">▶ Watch Online</button>'+
- '<button data-act="download" data-i="'+allFiles.indexOf(f)+'">⬇ Download</button>'+
- '<button class="copy" data-act="copyWatch" data-i="'+allFiles.indexOf(f)+'">📋 Copy Watch Link</button>'+
- '<button class="copy" data-act="copyDownload" data-i="'+allFiles.indexOf(f)+'">📋 Copy Download Link</button>'+
- (f.original?'<button class="gray" data-act="copyOriginal" data-i="'+allFiles.indexOf(f)+'">📋 Copy Original Link</button>':'')+
- '<button class="gray" data-act="rename" data-i="'+allFiles.indexOf(f)+'">✏️ Rename File</button>'+
- '<button class="red" data-act="delete" data-i="'+allFiles.indexOf(f)+'">🗑 Delete</button></div>'
- ).join("")||"No files found");
-}
-files.onclick=async(e)=>{
- const b=e.target.closest("button");if(!b)return;
- const f=allFiles[Number(b.dataset.i)];if(!f)return;
- if(b.dataset.act==="watch") location.href=f.watch;
- if(b.dataset.act==="download") location.href=f.link;
- if(b.dataset.act==="copyWatch"){await navigator.clipboard.writeText(f.watch);alert("Watch link copied");}
- if(b.dataset.act==="copyDownload"){await navigator.clipboard.writeText(f.link);alert("Download link copied");}
- if(b.dataset.act==="copyOriginal"){await navigator.clipboard.writeText(f.original);alert("Original link copied");}
- if(b.dataset.act==="delete"){if(!confirm("Delete "+f.name+"?"))return;
-  await fetch("/delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:f.key,password:pass.value})});loadFiles();}
- if(b.dataset.act==="rename"){
-  const newName=prompt("New name:",f.name.replace(/\\.mp4$/i,""));if(!newName)return;
-  status.textContent="Renaming... ⏳";
-  const r=await fetch("/rename",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:f.key,password:pass.value,newName})});
-  const d=await r.json();status.textContent=r.ok?"✅ Renamed":"Error: "+d.error;loadFiles();}
-};
-if(pass.value)loadFiles();
-</script></body></html>`,{headers:{"content-type":"text/html"}});
-  }
-};+f.original).toLowerCase().includes(q));
  if(sort.value==="new") list.sort((a,b)=>new Date(b.uploaded)-new Date(a.uploaded));
  if(sort.value==="old") list.sort((a,b)=>new Date(a.uploaded)-new Date(b.uploaded));
  if(sort.value==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
